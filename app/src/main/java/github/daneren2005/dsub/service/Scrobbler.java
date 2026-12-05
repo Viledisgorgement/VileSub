@@ -3,9 +3,12 @@ package github.daneren2005.dsub.service;
 import android.content.Context;
 import android.util.Log;
 
+import java.io.IOException;
+
 import github.daneren2005.dsub.domain.InternetRadioStation;
 import github.daneren2005.dsub.domain.MusicDirectory;
 import github.daneren2005.dsub.domain.PodcastEpisode;
+import github.daneren2005.dsub.util.OfflineScrobbleQueue;
 import github.daneren2005.dsub.util.SilentBackgroundTask;
 import github.daneren2005.dsub.util.SongDBHandler;
 import github.daneren2005.dsub.util.Util;
@@ -54,6 +57,9 @@ public class Scrobbler {
 			lastNowPlaying = id;
 		}
 
+		// Remember when the play happened, so a queued scrobble keeps its real time
+		final long playTime = System.currentTimeMillis();
+
 		new SilentBackgroundTask<Void>(context) {
 			@Override
 			protected Void doInBackground() {
@@ -63,10 +69,6 @@ public class Scrobbler {
 
 				// Scrobbling disabled
 				if (!Util.isScrobblingEnabled(context)) {
-					return null;
-				}
-				// Ignore if online with no network access
-				else if(!Util.isOffline(context) && !Util.isNetworkConnected(context)) {
 					return null;
 				}
 				// Ignore podcasts
@@ -80,12 +82,38 @@ public class Scrobbler {
 					return null;
 				}
 
+				boolean online = !Util.isOffline(context);
+				// Online mode but no network: queue the play instead of dropping it
+				if(online && !Util.isNetworkConnected(context)) {
+					if(submission) {
+						OfflineScrobbleQueue.enqueueId(context, id, playTime);
+						Log.i(TAG, "No network, queued scrobble for " + song);
+					}
+					return null;
+				}
+
 				MusicService service = MusicServiceFactory.getMusicService(context);
 				try {
 					service.scrobble(id, submission, context, null);
 					Log.i(TAG, "Scrobbled '" + (submission ? "submission" : "now playing") + "' for " + song);
 				} catch (Exception x) {
 					Log.i(TAG, "Failed to scrobble'" + (submission ? "submission" : "now playing") + "' for " + song, x);
+					// Server unreachable: keep the play so it is sent later with its real time
+					if(online && submission && x instanceof IOException) {
+						OfflineScrobbleQueue.enqueueId(context, id, playTime);
+						Log.i(TAG, "Queued scrobble for later sync: " + song);
+					}
+					return null;
+				}
+
+				// Back online: send any queued plays now, unless the user chose to discard them
+				if(online && Util.offlineScrobblesCount(context) > 0 && !"delete".equals(Util.getSyncDefault(context))) {
+					try {
+						int synced = service.processOfflineSyncs(context, null);
+						Log.i(TAG, "Synced " + synced + " queued offline scrobbles/stars");
+					} catch (Exception x) {
+						Log.w(TAG, "Failed to sync queued offline scrobbles", x);
+					}
 				}
 				return null;
 			}

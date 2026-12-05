@@ -23,8 +23,8 @@ android {
 		applicationId "com.vileslair.vilesub"
 		minSdk 24
 		targetSdk 37
-		versionCode 302
-		versionName '6.0.2'
+		versionCode 303
+		versionName '6.0.3'
 		resourceConfigurations += ["de", "es", "fr", "hu", "nl", "pt-rPT", "ru", "sv", "zh"]
 		vectorDrawables.useSupportLibrary = true
 		resValue 'string', 'account_type.subsonic', applicationId + ".subsonic"

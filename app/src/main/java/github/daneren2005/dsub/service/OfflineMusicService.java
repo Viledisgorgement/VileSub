@@ -60,6 +60,7 @@ import github.daneren2005.dsub.util.Pair;
 import github.daneren2005.dsub.util.ProgressListener;
 import github.daneren2005.dsub.util.SilentBackgroundTask;
 import github.daneren2005.dsub.util.SongDBHandler;
+import github.daneren2005.dsub.util.OfflineScrobbleQueue;
 import github.daneren2005.dsub.util.Util;
 import java.io.*;
 import java.util.Comparator;
@@ -552,29 +553,17 @@ public class OfflineMusicService implements MusicService {
 		SharedPreferences prefs = Util.getPreferences(context);
 		String cacheLocn = prefs.getString(Constants.PREFERENCES_KEY_CACHE_LOCATION, null);
 
-		SharedPreferences offline = Util.getOfflineSync(context);
-		int scrobbles = offline.getInt(Constants.OFFLINE_SCROBBLE_COUNT, 0);
-		scrobbles++;
-		SharedPreferences.Editor offlineEditor = offline.edit();
-		
+		long time = System.currentTimeMillis();
 		if(id.indexOf(cacheLocn) != -1) {
 			Pair<Integer, String> cachedSongId = SongDBHandler.getHandler(context).getIdFromPath(id);
 			if(cachedSongId != null) {
-				offlineEditor.putString(Constants.OFFLINE_SCROBBLE_ID + scrobbles, cachedSongId.getSecond());
-				offlineEditor.remove(Constants.OFFLINE_SCROBBLE_SEARCH + scrobbles);
+				OfflineScrobbleQueue.enqueueId(context, cachedSongId.getSecond(), time);
 			} else {
-				String scrobbleSearchCriteria = Util.parseOfflineIDSearch(context, id, cacheLocn);
-				offlineEditor.putString(Constants.OFFLINE_SCROBBLE_SEARCH + scrobbles, scrobbleSearchCriteria);
-				offlineEditor.remove(Constants.OFFLINE_SCROBBLE_ID + scrobbles);
+				OfflineScrobbleQueue.enqueueSearch(context, Util.parseOfflineIDSearch(context, id, cacheLocn), time);
 			}
 		} else {
-			offlineEditor.putString(Constants.OFFLINE_SCROBBLE_ID + scrobbles, id);
-			offlineEditor.remove(Constants.OFFLINE_SCROBBLE_SEARCH + scrobbles);
+			OfflineScrobbleQueue.enqueueId(context, id, time);
 		}
-		
-		offlineEditor.putLong(Constants.OFFLINE_SCROBBLE_TIME + scrobbles, System.currentTimeMillis());
-		offlineEditor.putInt(Constants.OFFLINE_SCROBBLE_COUNT, scrobbles);
-		offlineEditor.commit();
     }
 
     @Override

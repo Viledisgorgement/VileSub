@@ -79,6 +79,7 @@ import github.daneren2005.dsub.util.Constants;
 import github.daneren2005.dsub.util.FileUtil;
 import github.daneren2005.dsub.util.ProgressListener;
 import github.daneren2005.dsub.util.SongDBHandler;
+import github.daneren2005.dsub.util.OfflineScrobbleQueue;
 import github.daneren2005.dsub.util.Util;
 import github.daneren2005.dsub.util.CertificatePins;
 import github.daneren2005.dsub.util.compat.GoogleCompat;
@@ -1578,40 +1579,57 @@ public class RESTMusicService implements MusicService {
 	}
 
 	public int processOfflineScrobbles(final Context context, final ProgressListener progressListener) throws Exception {
-		SharedPreferences offline = Util.getOfflineSync(context);
-		SharedPreferences.Editor offlineEditor = offline.edit();
-		int count = offline.getInt(Constants.OFFLINE_SCROBBLE_COUNT, 0);
-		int retry = 0;
-		for(int i = 1; i <= count; i++) {
-			try {
+		synchronized (OfflineScrobbleQueue.LOCK) {
+			SharedPreferences offline = Util.getOfflineSync(context);
+			SharedPreferences.Editor offlineEditor = offline.edit();
+			int count = offline.getInt(Constants.OFFLINE_SCROBBLE_COUNT, 0);
+			int sent = 0;
+			// Entries that fail are compacted to the front of the queue and kept for the next sync
+			int kept = 0;
+			for(int i = 1; i <= count; i++) {
 				String id = offline.getString(Constants.OFFLINE_SCROBBLE_ID + i, null);
+				String search = offline.getString(Constants.OFFLINE_SCROBBLE_SEARCH + i, null);
 				long time = offline.getLong(Constants.OFFLINE_SCROBBLE_TIME + i, 0);
-				if(id != null) {
-					scrobble(id, true, time, context, progressListener);
-				} else {
-					String search = offline.getString(Constants.OFFLINE_SCROBBLE_SEARCH + i, "");
-					SearchCritera critera = new SearchCritera(search, 0, 0, 1);
-					SearchResult result = searchNew(critera, context, progressListener);
-					if(result.getSongs().size() == 1){
-						Log.i(TAG, "Query '" + search + "' returned song " + result.getSongs().get(0).getTitle() + " by " + result.getSongs().get(0).getArtist() + " with id " + result.getSongs().get(0).getId());
-						Log.i(TAG, "Scrobbling " + result.getSongs().get(0).getId() + " with time " + time);
-						scrobble(result.getSongs().get(0).getId(), true, time, context, progressListener);
+				try {
+					if(id != null) {
+						scrobble(id, true, time, context, progressListener);
+					} else {
+						SearchCritera critera = new SearchCritera(search == null ? "" : search, 0, 0, 1);
+						SearchResult result = searchNew(critera, context, progressListener);
+						if(result.getSongs().size() == 1){
+							Log.i(TAG, "Query '" + search + "' returned song " + result.getSongs().get(0).getTitle() + " by " + result.getSongs().get(0).getArtist() + " with id " + result.getSongs().get(0).getId());
+							Log.i(TAG, "Scrobbling " + result.getSongs().get(0).getId() + " with time " + time);
+							scrobble(result.getSongs().get(0).getId(), true, time, context, progressListener);
+						}
+						else{
+							// Can never succeed, so do not keep retrying it
+							Log.w(TAG, "Dropping offline scrobble, song not found on server: " + search);
+							continue;
+						}
 					}
-					else{
-						throw new Exception("Song not found on server");
+					sent++;
+				}
+				catch(Exception e){
+					Log.e(TAG, "Failed to sync offline scrobble, keeping it queued", e);
+					kept++;
+					if(kept != i) {
+						if(id != null) {
+							offlineEditor.putString(Constants.OFFLINE_SCROBBLE_ID + kept, id);
+							offlineEditor.remove(Constants.OFFLINE_SCROBBLE_SEARCH + kept);
+						} else {
+							offlineEditor.putString(Constants.OFFLINE_SCROBBLE_SEARCH + kept, search);
+							offlineEditor.remove(Constants.OFFLINE_SCROBBLE_ID + kept);
+						}
+						offlineEditor.putLong(Constants.OFFLINE_SCROBBLE_TIME + kept, time);
 					}
 				}
 			}
-			catch(Exception e){
-				Log.e(TAG, e.toString());
-				retry++;
-			}
+
+			offlineEditor.putInt(Constants.OFFLINE_SCROBBLE_COUNT, kept);
+			offlineEditor.commit();
+
+			return sent;
 		}
-
-		offlineEditor.putInt(Constants.OFFLINE_SCROBBLE_COUNT, 0);
-		offlineEditor.commit();
-
-		return count - retry;
 	}
 
 	public int processOfflineStars(final Context context, final ProgressListener progressListener) throws Exception {
