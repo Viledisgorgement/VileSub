@@ -1,21 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-          package="github.daneren2005.dsub"
           android:installLocation="internalOnly">
-
-    <instrumentation android:name="android.test.InstrumentationTestRunner"
-		android:targetPackage="github.daneren2005.dsub"
-		android:label="Tests" />
 
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.READ_PHONE_STATE" android:maxSdkVersion="22"/>
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
     <uses-permission android:name="android.permission.WAKE_LOCK"/>
-    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"/>
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28"/>
     <uses-permission android:name="android.permission.RECORD_AUDIO" android:maxSdkVersion="22"/>
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>
-	<uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"/>
-	<uses-permission android:name="android.permission.BLUETOOTH"/>
+	<uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32"/>
+	<uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30"/>
 	<uses-permission android:name="android.permission.READ_SYNC_SETTINGS"/>
 	<uses-permission android:name="android.permission.WRITE_SYNC_SETTINGS"/>
 	<uses-permission android:name="android.permission.AUTHENTICATE_ACCOUNTS"/>
@@ -24,6 +19,8 @@
 	<uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
 	<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
 	<uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+	<uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+	<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
 	<uses-feature android:name="android.hardware.touchscreen" android:required="false" />
 	<uses-feature android:name="android.hardware.bluetooth" android:required="false" />
@@ -37,16 +34,18 @@
 
     <application android:label="@string/common.appname"
     	android:backupAgent="github.daneren2005.dsub.util.SettingsBackupAgent"
-    	android:icon="@drawable/launch"
-    	android:theme="@style/Theme.DSub.Light"
+    	android:icon="@mipmap/ic_launcher"
+    	android:theme="@style/Theme.VileSub.Light"
 		android:largeHeap="true"
-		android:usesCleartextTraffic="true">
+		android:networkSecurityConfig="@xml/network_security_config"
+		android:allowBackup="true"
+		android:dataExtractionRules="@xml/data_extraction_rules"
+		android:enableOnBackInvokedCallback="false">
     	
-        <uses-library android:name="android.test.runner" />
-
 		<activity android:name="github.daneren2005.dsub.activity.SubsonicFragmentActivity"
 				  android:configChanges="orientation|keyboardHidden"
-				  android:launchMode="singleTask">
+				  android:launchMode="singleTask"
+			android:exported="true">
 			<intent-filter>
 				<action android:name="android.intent.action.MAIN"/>
 				<category android:name="android.intent.category.LAUNCHER"/>
@@ -56,10 +55,12 @@
 
         <activity android:name="github.daneren2005.dsub.activity.SettingsActivity"
                   android:configChanges="orientation|keyboardHidden"
-                  android:launchMode="singleTask"/>
+                  android:launchMode="singleTask"
+			android:exported="false"/>
 
         <activity android:name="github.daneren2005.dsub.activity.VoiceQueryReceiverActivity"
-                  android:launchMode="singleTask">
+                  android:launchMode="singleTask"
+			android:exported="true">
             <intent-filter>
                 <action android:name="android.media.action.MEDIA_PLAY_FROM_SEARCH" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -73,7 +74,8 @@
         </activity>
 
         <activity android:name="github.daneren2005.dsub.activity.QueryReceiverActivity"
-                  android:launchMode="singleTask">
+                  android:launchMode="singleTask"
+			android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.SEARCH"/>
             </intent-filter>
@@ -83,7 +85,8 @@
 		<activity
 			android:name="github.daneren2005.dsub.activity.EditPlayActionActivity"
 			android:label="@string/tasker.start_playing"
-			android:icon="@drawable/launch">
+			android:icon="@mipmap/ic_launcher"
+			android:exported="true">
 
 			<intent-filter>
 				<action android:name="com.twofortyfouram.locale.intent.action.EDIT_SETTING" />
@@ -91,8 +94,9 @@
 		</activity>
 
         <service android:name="github.daneren2005.dsub.service.DownloadService"
-                 android:label="DSub Playback Service"
-                 android:foregroundServiceType="location"/>
+                 android:label="VileSub Playback Service"
+                 android:exported="false"
+                 android:foregroundServiceType="mediaPlayback"/>
 
 		<service android:name="github.daneren2005.dsub.service.AutoMediaBrowserService"
 				 android:exported="true">
@@ -102,8 +106,9 @@
 			</intent-filter>
 		</service>
 
-		<service android:name="org.fourthline.cling.android.AndroidUpnpServiceImpl"/>
-		<service android:name="github.daneren2005.dsub.service.sync.AuthenticatorService">
+		<service android:name="org.fourthline.cling.android.AndroidUpnpServiceImpl" android:exported="false"/>
+		<service android:name="github.daneren2005.dsub.service.sync.AuthenticatorService"
+			android:exported="true">
 			<intent-filter>
 				<action android:name="android.accounts.AccountAuthenticator"/>
 			</intent-filter>
@@ -153,22 +158,26 @@
 		</service>
 
 		<service android:name="github.daneren2005.dsub.service.HeadphoneListenerService"
-			android:label="DSub Headphone Listener"/>
+			android:label="VileSub Headphone Listener"
+			android:exported="false"/>
 		<receiver
-			android:name="github.daneren2005.dsub.receiver.BootReceiver">
+			android:name="github.daneren2005.dsub.receiver.BootReceiver"
+			android:exported="true">
 			<intent-filter>
 				<action
 					android:name="android.intent.action.BOOT_COMPLETED" />
 			</intent-filter>
 		</receiver>
 
-        <receiver android:name="github.daneren2005.dsub.receiver.MediaButtonIntentReceiver">
+        <receiver android:name="github.daneren2005.dsub.receiver.MediaButtonIntentReceiver"
+			android:exported="true">
         	<intent-filter>
 				<action android:name="android.intent.action.MEDIA_BUTTON" />
 			</intent-filter>
         </receiver>
 
-		<receiver android:name="github.daneren2005.dsub.receiver.A2dpIntentReceiver">
+		<receiver android:name="github.daneren2005.dsub.receiver.A2dpIntentReceiver"
+			android:exported="true">
 			<intent-filter>
 				<action android:name="android.music.playstatusrequest"/>
 			</intent-filter>
@@ -176,7 +185,8 @@
 
         <receiver
 			android:name="github.daneren2005.dsub.provider.DSubWidget4x1"
-			android:label="@string/widget.4x1">
+			android:label="@string/widget.4x1"
+			android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
             </intent-filter>
@@ -184,7 +194,8 @@
         </receiver>
 		<receiver
 			android:name="github.daneren2005.dsub.provider.DSubWidget4x2"
-			android:label="@string/widget.4x2">
+			android:label="@string/widget.4x2"
+			android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
             </intent-filter>
@@ -192,7 +203,8 @@
         </receiver>
 		<receiver
 			android:name="github.daneren2005.dsub.provider.DSubWidget4x3"
-			android:label="@string/widget.4x3">
+			android:label="@string/widget.4x3"
+			android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
             </intent-filter>
@@ -200,7 +212,8 @@
         </receiver>
 		<receiver
 			android:name="github.daneren2005.dsub.provider.DSubWidget4x4"
-			android:label="@string/widget.4x4">
+			android:label="@string/widget.4x4"
+			android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
             </intent-filter>
@@ -208,7 +221,8 @@
         </receiver>
 
 		<receiver
-			android:name="github.daneren2005.dsub.receiver.PlayActionReceiver">
+			android:name="github.daneren2005.dsub.receiver.PlayActionReceiver"
+			android:exported="true">
 
 			<intent-filter>
 				<action android:name="com.twofortyfouram.locale.intent.action.FIRE_SETTING" />
@@ -216,7 +230,8 @@
 		</receiver>
 
         <provider android:name="github.daneren2005.dsub.provider.DSubSearchProvider"
-                  android:authorities="@string/provider.search"/>
+                  android:authorities="@string/provider.search"
+			android:exported="false"/>
 		<provider android:name="github.daneren2005.dsub.provider.PlaylistStubProvider"
 			android:authorities="@string/provider.playlist"
 			android:label="@string/button_bar.playlists"

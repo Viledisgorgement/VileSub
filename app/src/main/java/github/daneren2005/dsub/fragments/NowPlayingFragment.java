@@ -21,7 +21,7 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 
 import android.annotation.TargetApi;
-import android.support.v7.app.AlertDialog;
+import androidx.appcompat.app.AlertDialog;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -29,11 +29,11 @@ import android.content.res.Configuration;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
-import android.support.v4.view.MenuItemCompat;
-import android.support.v7.app.MediaRouteButton;
-import android.support.v7.widget.LinearLayoutManager;
-import android.support.v7.widget.RecyclerView;
-import android.support.v7.widget.helper.ItemTouchHelper;
+import androidx.core.view.MenuItemCompat;
+import androidx.mediarouter.app.MediaRouteButton;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+import androidx.recyclerview.widget.ItemTouchHelper;
 import android.util.Log;
 import android.view.Display;
 import android.view.GestureDetector;
@@ -558,8 +558,7 @@ public class NowPlayingFragment extends SubsonicFragment implements OnGestureLis
 
 	private boolean menuItemSelected(int menuItemId, final DownloadFile song) {
 		List<Entry> songs;
-		switch (menuItemId) {
-			case R.id.menu_show_album: case R.id.menu_show_artist:
+		if (menuItemId == R.id.menu_show_album || menuItemId == R.id.menu_show_artist) {
 				Entry entry = song.getSong();
 
 				Intent intent = new Intent(context, SubsonicFragmentActivity.class);
@@ -613,7 +612,7 @@ public class NowPlayingFragment extends SubsonicFragment implements OnGestureLis
 				intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
 				Util.startActivityWithoutTransition(context, intent);
 				return true;
-			case R.id.menu_lyrics: {
+		} else if (menuItemId == R.id.menu_lyrics) { {
 				SubsonicFragment fragment = new LyricsFragment();
 				Bundle args = new Bundle();
 				args.putString(Constants.INTENT_EXTRA_NAME_ARTIST, song.getSong().getArtist());
@@ -623,7 +622,7 @@ public class NowPlayingFragment extends SubsonicFragment implements OnGestureLis
 				replaceFragment(fragment);
 				return true;
 			}
-			case R.id.menu_remove_all:
+		} else if (menuItemId == R.id.menu_remove_all) {
 				Util.confirmDialog(context, R.string.download_menu_remove_all, "", new DialogInterface.OnClickListener() {
 					@Override
 					public void onClick(DialogInterface dialog, int which) {
@@ -643,7 +642,7 @@ public class NowPlayingFragment extends SubsonicFragment implements OnGestureLis
 					}
 				});
 				return true;
-			case R.id.menu_screen_on_off:
+		} else if (menuItemId == R.id.menu_screen_on_off) {
 				if (getDownloadService().getKeepScreenOn()) {
 					context.getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
 					getDownloadService().setKeepScreenOn(false);
@@ -653,7 +652,7 @@ public class NowPlayingFragment extends SubsonicFragment implements OnGestureLis
 				}
 				context.supportInvalidateOptionsMenu();
 				return true;
-			case R.id.menu_remove_played:
+		} else if (menuItemId == R.id.menu_remove_played) {
 				if (getDownloadService().isRemovePlayed()) {
 					getDownloadService().setRemovePlayed(false);
 				} else {
@@ -661,7 +660,7 @@ public class NowPlayingFragment extends SubsonicFragment implements OnGestureLis
 				}
 				context.supportInvalidateOptionsMenu();
 				return true;
-			case R.id.menu_shuffle:
+		} else if (menuItemId == R.id.menu_shuffle) {
 				new SilentBackgroundTask<Void>(context) {
 					@Override
 					protected Void doInBackground() throws Throwable {
@@ -675,17 +674,17 @@ public class NowPlayingFragment extends SubsonicFragment implements OnGestureLis
 					}
 				}.execute();
 				return true;
-			case R.id.menu_save_playlist:
+		} else if (menuItemId == R.id.menu_save_playlist) {
 				List<Entry> entries = new LinkedList<Entry>();
 				for (DownloadFile downloadFile : getDownloadService().getSongs()) {
 					entries.add(downloadFile.getSong());
 				}
 				createNewPlaylist(entries, true);
 				return true;
-			case R.id.menu_rate:
+		} else if (menuItemId == R.id.menu_rate) {
 				UpdateHelper.setRating(context, song.getSong());
 				return true;
-			case R.id.menu_toggle_timer:
+		} else if (menuItemId == R.id.menu_toggle_timer) {
 				if(getDownloadService().getSleepTimer()) {
 					getDownloadService().stopSleepTimer();
 					context.supportInvalidateOptionsMenu();
@@ -693,15 +692,15 @@ public class NowPlayingFragment extends SubsonicFragment implements OnGestureLis
 					startTimer();
 				}
 				return true;
-			case R.id.menu_info:
+		} else if (menuItemId == R.id.menu_info) {
 				displaySongInfo(song.getSong());
 				return true;
-			case R.id.menu_share:
+		} else if (menuItemId == R.id.menu_share) {
 				songs = new ArrayList<Entry>(1);
 				songs.add(song.getSong());
 				createShare(songs);
 				return true;
-			case R.id.menu_equalizer: {
+		} else if (menuItemId == R.id.menu_equalizer) { {
 				DownloadService downloadService = getDownloadService();
 				if (downloadService != null) {
 					EqualizerController controller = downloadService.getEqualizerController();
@@ -717,7 +716,8 @@ public class NowPlayingFragment extends SubsonicFragment implements OnGestureLis
 				// Any failed condition will get here
 				Util.toast(context, "Failed to start equalizer.  Try restarting.");
 				return true;
-			}case R.id.menu_batch_mode:
+			}
+		} else if (menuItemId == R.id.menu_batch_mode) {
 				if(Util.isBatchMode(context)) {
 					Util.setBatchMode(context, false);
 					songListAdapter.notifyDataSetChanged();
@@ -728,7 +728,7 @@ public class NowPlayingFragment extends SubsonicFragment implements OnGestureLis
 				context.supportInvalidateOptionsMenu();
 
 				return true;
-			default:
+		} else {
 				return false;
 		}
 	}
@@ -1547,18 +1547,12 @@ public class NowPlayingFragment extends SubsonicFragment implements OnGestureLis
                     @Override
                     public void call(View v, int id) {
                         float playbackSpeed = 1.0f;
-                        switch (id) {
-                            case R.id.playback_speed_one_half:
+                        if (id == R.id.playback_speed_one_half) {
                                 playbackSpeed = 1.5f;
-                                break;
-                            case R.id.playback_speed_double:
+                        } else if (id == R.id.playback_speed_double) {
                                 playbackSpeed = 2.0f;
-                                break;
-                            case R.id.playback_speed_triple:
+                        } else if (id == R.id.playback_speed_triple) {
                                 playbackSpeed = 3.0f;
-                                break;
-                            default:
-                                break;
                         }
                         setPlaybackSpeed(playbackSpeed);
                         speed.updateSeekBar(playbackSpeed);

@@ -80,6 +80,7 @@ import github.daneren2005.dsub.util.FileUtil;
 import github.daneren2005.dsub.util.ProgressListener;
 import github.daneren2005.dsub.util.SongDBHandler;
 import github.daneren2005.dsub.util.Util;
+import github.daneren2005.dsub.util.CertificatePins;
 import github.daneren2005.dsub.util.compat.GoogleCompat;
 
 import java.io.*;
@@ -108,8 +109,6 @@ public class RESTMusicService implements MusicService {
     private static final int HTTP_REQUEST_MAX_ATTEMPTS = 5;
     private static final long REDIRECTION_CHECK_INTERVAL_MILLIS = 60L * 60L * 1000L;
 
-	private SSLSocketFactory sslSocketFactory;
-	private HostnameVerifier selfSignedHostnameVerifier;
     private long redirectionLastChecked;
     private int redirectionNetworkType = -1;
     private String redirectFrom;
@@ -118,31 +117,6 @@ public class RESTMusicService implements MusicService {
 	private boolean hasInstalledGoogleSSL = false;
 
     public RESTMusicService() {
-		TrustManager[] trustAllCerts = new TrustManager[]{
-			new X509TrustManager() {
-				public java.security.cert.X509Certificate[] getAcceptedIssuers() {
-					return null;
-				}
-				public void checkClientTrusted(
-						java.security.cert.X509Certificate[] certs, String authType) {
-				}
-				public void checkServerTrusted(
-						java.security.cert.X509Certificate[] certs, String authType) {
-				}
-			}
-		};
-		try {
-			SSLContext sslContext = SSLContext.getInstance("TLS");
-			sslContext.init(null, trustAllCerts, new java.security.SecureRandom());
-			sslSocketFactory = sslContext.getSocketFactory();
-		} catch (Exception e) {
-		}
-
-		selfSignedHostnameVerifier = new HostnameVerifier() {
-			public boolean verify(String hostname, SSLSession session) {
-				return true;
-			}
-		};
     }
 
     @Override
@@ -1905,13 +1879,14 @@ public class RESTMusicService implements MusicService {
 
 		if(connection instanceof HttpsURLConnection) {
 			HttpsURLConnection sslConnection = (HttpsURLConnection) connection;
-			sslConnection.setSSLSocketFactory(sslSocketFactory);
-			sslConnection.setHostnameVerifier(selfSignedHostnameVerifier);
+			// VileSub: validate against the system store plus user-approved pins (fixes CVE-2018-1000664)
+			sslConnection.setSSLSocketFactory(CertificatePins.getSocketFactory(context));
+			sslConnection.setHostnameVerifier(CertificatePins.getHostnameVerifier(context));
 		}
 
 		SharedPreferences prefs = Util.getPreferences(context);
 		int instance = getInstance(context);
-		boolean authHeader = prefs.getBoolean(Constants.PREFERENCES_KEY_SERVER_AUTHHEADER + instance, true);
+		boolean authHeader = prefs.getBoolean(Constants.PREFERENCES_KEY_SERVER_AUTHHEADER + instance, false);
 		if(authHeader) {
 			String username = prefs.getString(Constants.PREFERENCES_KEY_USERNAME + instance, null);
 			String password = prefs.getString(Constants.PREFERENCES_KEY_PASSWORD + instance, null);
@@ -2019,10 +1994,10 @@ public class RESTMusicService implements MusicService {
 		}
 	}
 
-	public SSLSocketFactory getSSLSocketFactory() {
-		return sslSocketFactory;
+	public SSLSocketFactory getSSLSocketFactory(Context context) {
+		return CertificatePins.getSocketFactory(context);
 	}
-	public HostnameVerifier getHostNameVerifier() {
-		return selfSignedHostnameVerifier;
+	public HostnameVerifier getHostNameVerifier(Context context) {
+		return CertificatePins.getHostnameVerifier(context);
 	}
 }

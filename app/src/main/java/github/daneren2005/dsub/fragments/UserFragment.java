@@ -52,14 +52,14 @@ public class UserFragment extends SelectRecyclerFragment<User.Setting>{
 			return true;
 		}
 
-		switch (item.getItemId()) {
-			case R.id.menu_update_permissions:
+		int __sw1837 = item.getItemId();
+		if (__sw1837 == R.id.menu_update_permissions) {
 				UserUtil.updateSettings(context, user);
 				return true;
-			case R.id.menu_change_password:
+		} else if (__sw1837 == R.id.menu_change_password) {
 				UserUtil.changePassword(context, user);
 				return true;
-			case R.id.menu_change_email:
+		} else if (__sw1837 == R.id.menu_change_email) {
 				UserUtil.changeEmail(context, user);
 				return true;
 		}

@@ -52,11 +52,11 @@ public class SelectBookmarkFragment extends SelectRecyclerFragment<MusicDirector
 
 	@Override
 	public boolean onContextItemSelected(MenuItem menuItem, UpdateView<MusicDirectory.Entry> updateView, MusicDirectory.Entry bookmark) {
-		switch(menuItem.getItemId()) {
-			case R.id.bookmark_menu_info:
+		int __sw2170 = menuItem.getItemId();
+		if (__sw2170 == R.id.bookmark_menu_info) {
 				displayBookmarkInfo(bookmark);
 				return true;
-			case R.id.bookmark_menu_delete:
+		} else if (__sw2170 == R.id.bookmark_menu_delete) {
 				deleteBookmark(bookmark, adapter);
 				return true;
 		}

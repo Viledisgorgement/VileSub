@@ -22,9 +22,9 @@ import android.annotation.TargetApi;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
-import android.support.annotation.Nullable;
+import androidx.annotation.Nullable;
 import android.support.v4.media.MediaBrowserCompat;
-import android.support.v4.media.MediaBrowserServiceCompat;
+import androidx.media.MediaBrowserServiceCompat;
 import android.support.v4.media.MediaDescriptionCompat;
 import android.util.Log;
 
@@ -192,26 +192,19 @@ public class AutoMediaBrowserService extends MediaBrowserServiceCompat {
 			@Override
 			protected MusicDirectory doInBackground(MusicService musicService) throws Throwable {
 				String albumListType;
-				switch(id) {
-					case R.string.main_albums_newest:
+				if (id == R.string.main_albums_newest) {
 						albumListType = "newest";
-						break;
-					case R.string.main_albums_random:
+				} else if (id == R.string.main_albums_random) {
 						albumListType = "random";
-						break;
-					case R.string.main_albums_highest:
+				} else if (id == R.string.main_albums_highest) {
 						albumListType = "highest";
-						break;
-					case R.string.main_albums_starred:
+				} else if (id == R.string.main_albums_starred) {
 						albumListType = "starred";
-						break;
-					case R.string.main_albums_recent:
+				} else if (id == R.string.main_albums_recent) {
 						albumListType = "recent";
-						break;
-					case R.string.main_albums_frequent:
+				} else if (id == R.string.main_albums_frequent) {
 						albumListType = "frequent";
-						break;
-					default:
+				} else {
 						albumListType = "newest";
 				}
 

@@ -18,7 +18,7 @@ package github.daneren2005.dsub.fragments;
 import android.content.DialogInterface;
 import android.os.Bundle;
 import android.os.Handler;
-import android.support.v7.widget.helper.ItemTouchHelper;
+import androidx.recyclerview.widget.ItemTouchHelper;
 import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuInflater;
@@ -147,8 +147,8 @@ public class DownloadFragment extends SelectRecyclerFragment<DownloadFile> imple
 			return true;
 		}
 
-		switch (menuItem.getItemId()) {
-			case R.id.menu_remove_all:
+		int __sw4752 = menuItem.getItemId();
+		if (__sw4752 == R.id.menu_remove_all) {
 				Util.confirmDialog(context, R.string.download_menu_remove_all, "", new DialogInterface.OnClickListener() {
 					@Override
 					public void onClick(DialogInterface dialog, int which) {

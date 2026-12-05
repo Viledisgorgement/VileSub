@@ -45,10 +45,9 @@ public class AdminFragment extends SelectRecyclerFragment<User> {
 			return true;
 		}
 
-		switch (item.getItemId()) {
-			case R.id.menu_add_user:
+		int __sw1723 = item.getItemId();
+		if (__sw1723 == R.id.menu_add_user) {
 				UserUtil.addNewUser(context, this, (objects.size() > 0) ? objects.get(0) : null);
-				break;
 		}
 
 		return false;
@@ -65,16 +64,13 @@ public class AdminFragment extends SelectRecyclerFragment<User> {
 
 	@Override
 	public boolean onContextItemSelected(MenuItem menuItem, UpdateView<User> updateView, User user) {
-		switch(menuItem.getItemId()) {
-			case R.id.admin_change_email:
+		int __sw2349 = menuItem.getItemId();
+		if (__sw2349 == R.id.admin_change_email) {
 				UserUtil.changeEmail(context, user);
-				break;
-			case R.id.admin_change_password:
+		} else if (__sw2349 == R.id.admin_change_password) {
 				UserUtil.changePassword(context, user);
-				break;
-			case R.id.admin_delete_user:
+		} else if (__sw2349 == R.id.admin_delete_user) {
 				UserUtil.deleteUser(context, user, adapter);
-				break;
 		}
 
 		return true;

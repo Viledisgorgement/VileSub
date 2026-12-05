@@ -1,0 +1,21 @@
+plugins { id 'com.android.library' }
+
+android {
+	namespace 'github.daneren2005.serverproxy'
+	compileSdk 37
+	defaultConfig { minSdk 24 }
+	sourceSets {
+		main {
+			manifest.srcFile 'AndroidManifest.xml'
+			java.srcDirs = ['src']
+		}
+	}
+	compileOptions {
+		sourceCompatibility JavaVersion.VERSION_17
+		targetCompatibility JavaVersion.VERSION_17
+	}
+}
+
+dependencies {
+	implementation 'androidx.core:core:1.17.0'
+}

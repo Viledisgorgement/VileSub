@@ -26,7 +26,7 @@ import android.content.Intent;
 import android.graphics.Bitmap;
 import android.os.Build;
 import android.os.Handler;
-import android.support.v4.app.NotificationCompat;
+import androidx.core.app.NotificationCompat;
 import android.util.Log;
 import android.view.KeyEvent;
 import android.view.View;
@@ -82,7 +82,7 @@ public final class Notifications {
 		if (usingMediaStyleNotification) {
 			RemoteControlClientLP remoteControlClient = (RemoteControlClientLP) downloadService.getRemoteControlClient();
 
-			android.support.v4.media.app.NotificationCompat.MediaStyle mediaStyle = new android.support.v4.media.app.NotificationCompat.MediaStyle()
+			androidx.media.app.NotificationCompat.MediaStyle mediaStyle = new androidx.media.app.NotificationCompat.MediaStyle()
 					.setMediaSession(remoteControlClient.getMediaSession().getSessionToken());
 
 			if (isSingle) {
@@ -174,7 +174,7 @@ public final class Notifications {
 		Intent notificationIntent = new Intent(context, SubsonicFragmentActivity.class);
 		notificationIntent.putExtra(Constants.INTENT_EXTRA_NAME_DOWNLOAD, true);
 		notificationIntent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
-		notification.contentIntent = PendingIntent.getActivity(context, 0, notificationIntent, 0);
+		notification.contentIntent = PendingIntent.getActivity(context, 0, notificationIntent, PendingIntent.FLAG_IMMUTABLE);
 
 		playShowing = true;
 		if(downloadForeground && downloadShowing) {
@@ -261,7 +261,7 @@ public final class Notifications {
 			intent.putExtra(Intent.EXTRA_KEY_EVENT, new KeyEvent(KeyEvent.ACTION_UP, keyCode));
 		}
 
-		return PendingIntent.getService(context, 0, intent, 0);
+		return PendingIntent.getService(context, 0, intent, PendingIntent.FLAG_IMMUTABLE);
 	}
 
 	private static void setupViews(RemoteViews rv, Context context, MusicDirectory.Entry song, boolean expanded, boolean playing, boolean remote, boolean isSingleFile, boolean shouldFastForward) {
@@ -462,7 +462,7 @@ public final class Notifications {
 
 		Intent cancelIntent = new Intent(context, DownloadService.class);
 		cancelIntent.setAction(DownloadService.CANCEL_DOWNLOADS);
-		PendingIntent cancelPI = PendingIntent.getService(context, 0, cancelIntent, 0);
+		PendingIntent cancelPI = PendingIntent.getService(context, 0, cancelIntent, PendingIntent.FLAG_IMMUTABLE);
 
 		String currentDownloading, currentSize;
 		if(file != null) {
@@ -490,7 +490,7 @@ public final class Notifications {
 		Intent notificationIntent = new Intent(context, SubsonicFragmentActivity.class);
 		notificationIntent.putExtra(Constants.INTENT_EXTRA_NAME_DOWNLOAD_VIEW, true);
 		notificationIntent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
-		builder.setContentIntent(PendingIntent.getActivity(context, 2, notificationIntent, 0));
+		builder.setContentIntent(PendingIntent.getActivity(context, 2, notificationIntent, PendingIntent.FLAG_IMMUTABLE));
 
 		final Notification notification = builder.build();
 		downloadShowing = true;
@@ -583,19 +583,14 @@ public final class Notifications {
 			notificationIntent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
 			
 			String tab = null, type = null;
-			switch(stringId) {
-				case R.string.sync_new_albums:
+			if (stringId == R.string.sync_new_albums) {
 					type = "newest";
-					break;
-				case R.string.sync_new_playlists:
+			} else if (stringId == R.string.sync_new_playlists) {
 					tab = "Playlist";
-					break;
-				case R.string.sync_new_podcasts:
+			} else if (stringId == R.string.sync_new_podcasts) {
 					tab = "Podcast";
-					break;
-				case R.string.sync_new_starred:
+			} else if (stringId == R.string.sync_new_starred) {
 					type = "starred";
-					break;
 			}
 			if(tab != null) {
 				notificationIntent.putExtra(Constants.INTENT_EXTRA_FRAGMENT_TYPE, tab);
@@ -607,7 +602,7 @@ public final class Notifications {
 				notificationIntent.putExtra(Constants.INTENT_EXTRA_NAME_ID, extraId);
 			}
 
-			builder.setContentIntent(PendingIntent.getActivity(context, stringId, notificationIntent, 0));
+			builder.setContentIntent(PendingIntent.getActivity(context, stringId, notificationIntent, PendingIntent.FLAG_IMMUTABLE));
 
 			NotificationManager notificationManager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
 			notificationManager.notify(stringId, builder.build());

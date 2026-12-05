@@ -3,11 +3,11 @@ package github.daneren2005.dsub.fragments;
 import android.content.Context;
 import android.net.ConnectivityManager;
 import android.net.NetworkInfo;
-import android.support.v7.app.AlertDialog;
+import androidx.appcompat.app.AlertDialog;
 import android.content.DialogInterface;
 import android.content.res.Resources;
 import android.os.Bundle;
-import android.support.v4.app.FragmentTransaction;
+import androidx.fragment.app.FragmentTransaction;
 import android.view.Menu;
 import android.view.MenuInflater;
 import android.view.MenuItem;
@@ -81,17 +81,14 @@ public class SelectPlaylistFragment extends SelectRecyclerFragment<Playlist> {
 		Bundle args;
 		FragmentTransaction trans;
 
-		switch (menuItem.getItemId()) {
-			case R.id.playlist_menu_download:
+		int __sw3057 = menuItem.getItemId();
+		if (__sw3057 == R.id.playlist_menu_download) {
 				downloadPlaylist(playlist.getId(), playlist.getName(), false, true, false, false, true);
-				break;
-			case R.id.playlist_menu_sync:
+		} else if (__sw3057 == R.id.playlist_menu_sync) {
 				syncPlaylist(playlist);
-				break;
-			case R.id.playlist_menu_stop_sync:
+		} else if (__sw3057 == R.id.playlist_menu_stop_sync) {
 				stopSyncPlaylist(playlist);
-				break;
-			case R.id.playlist_menu_play_now:
+		} else if (__sw3057 == R.id.playlist_menu_play_now) {
 				fragment = new SelectDirectoryFragment();
 				args = new Bundle();
 				args.putString(Constants.INTENT_EXTRA_NAME_PLAYLIST_ID, playlist.getId());
@@ -100,8 +97,7 @@ public class SelectPlaylistFragment extends SelectRecyclerFragment<Playlist> {
 				fragment.setArguments(args);
 
 				replaceFragment(fragment);
-				break;
-			case R.id.playlist_menu_play_shuffled:
+		} else if (__sw3057 == R.id.playlist_menu_play_shuffled) {
 				fragment = new SelectDirectoryFragment();
 				args = new Bundle();
 				args.putString(Constants.INTENT_EXTRA_NAME_PLAYLIST_ID, playlist.getId());
@@ -111,16 +107,12 @@ public class SelectPlaylistFragment extends SelectRecyclerFragment<Playlist> {
 				fragment.setArguments(args);
 
 				replaceFragment(fragment);
-				break;
-			case R.id.playlist_menu_delete:
+		} else if (__sw3057 == R.id.playlist_menu_delete) {
 				deletePlaylist(playlist);
-				break;
-			case R.id.playlist_info:
+		} else if (__sw3057 == R.id.playlist_info) {
 				displayPlaylistInfo(playlist);
-				break;
-			case R.id.playlist_update_info:
+		} else if (__sw3057 == R.id.playlist_update_info) {
 				updatePlaylistInfo(playlist);
-				break;
 		}
 
 		return false;

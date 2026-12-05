@@ -15,10 +15,10 @@
 package github.daneren2005.dsub.fragments;
 
 import android.content.res.Resources;
-import android.support.v7.app.AlertDialog;
+import androidx.appcompat.app.AlertDialog;
 import android.content.DialogInterface;
 import android.os.Bundle;
-import android.support.v7.widget.GridLayoutManager;
+import androidx.recyclerview.widget.GridLayoutManager;
 import android.util.Log;
 import android.view.Menu;
 import android.view.MenuInflater;
@@ -84,13 +84,11 @@ public class SelectPodcastsFragment extends SelectRecyclerFragment<Serializable>
 			return true;
 		}
 		
-		switch (item.getItemId()) {
-			case R.id.menu_check:
+		int __sw3244 = item.getItemId();
+		if (__sw3244 == R.id.menu_check) {
 				refreshPodcasts();
-				break;
-			case R.id.menu_add_podcast:
+		} else if (__sw3244 == R.id.menu_add_podcast) {
 				addNewPodcast();
-				break;
 		}
 
 		return false;
@@ -123,19 +121,15 @@ public class SelectPodcastsFragment extends SelectRecyclerFragment<Serializable>
 		if(item instanceof PodcastChannel) {
 			PodcastChannel channel = (PodcastChannel) item;
 
-			switch (menuItem.getItemId()) {
-				case R.id.podcast_menu_sync:
+			int __sw4393 = menuItem.getItemId();
+			if (__sw4393 == R.id.podcast_menu_sync) {
 					syncPodcast(channel);
-					break;
-				case R.id.podcast_menu_stop_sync:
+			} else if (__sw4393 == R.id.podcast_menu_stop_sync) {
 					stopSyncPodcast(channel);
-					break;
-				case R.id.podcast_channel_info:
+			} else if (__sw4393 == R.id.podcast_channel_info) {
 					displayPodcastInfo(channel);
-					break;
-				case R.id.podcast_channel_delete:
+			} else if (__sw4393 == R.id.podcast_channel_delete) {
 					deletePodcast(channel);
-					break;
 			}
 		} else {
 			return onContextItemSelected(menuItem, item);

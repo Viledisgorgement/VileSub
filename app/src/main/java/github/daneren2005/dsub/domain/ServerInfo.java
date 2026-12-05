@@ -235,7 +235,9 @@ public class ServerInfo implements Serializable {
 		return canUseToken(context, Util.getActiveServer(context));
 	}
 	public static boolean canUseToken(Context context, int instance) {
-		if(isStockSubsonic(context, instance) && checkServerVersion(context, "1.14", instance)) {
+		// VileSub: never send the reversible "enc:" password unless the server has refused tokens
+		// (Navidrome, Airsonic, Gonic and Subsonic 1.13+ all accept salted tokens).
+		if(!isMadsonic(context, instance)) {
 			if(Util.getBlockTokenUse(context, instance)) {
 				return false;
 			} else {

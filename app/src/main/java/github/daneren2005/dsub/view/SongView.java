@@ -178,7 +178,13 @@ public class SongView extends UpdateView2<MusicDirectory.Entry, Boolean> {
 		titleTextView.setText(title);
 		artistTextView.setText(artist);
 		if(Util.getDisplayFileSuffix(context)) {
-			suffixTextView.setText(song.getSuffix());
+			// VileSub: show quality next to the format, e.g. "mp3 320k"
+			String suffix = song.getSuffix() == null ? "" : song.getSuffix();
+			Integer bitRate = song.getBitRate();
+			if(bitRate != null && bitRate > 0) {
+				suffix = suffix.isEmpty() ? bitRate + "k" : suffix + " " + bitRate + "k";
+			}
+			suffixTextView.setText(suffix);
 		}
 
 		this.setBackgroundColor(0x00000000);

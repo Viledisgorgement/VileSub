@@ -57,11 +57,11 @@ public class SimilarArtistFragment extends SelectRecyclerFragment<Artist> {
 
 	@Override
 	public boolean onOptionsItemSelected(MenuItem item) {
-		switch (item.getItemId()) {
-			case R.id.menu_play_now:
+		int __sw2141 = item.getItemId();
+		if (__sw2141 == R.id.menu_play_now) {
 				playAll(false);
 				return true;
-			case R.id.menu_shuffle:
+		} else if (__sw2141 == R.id.menu_shuffle) {
 				playAll(true);
 				return true;
 		}

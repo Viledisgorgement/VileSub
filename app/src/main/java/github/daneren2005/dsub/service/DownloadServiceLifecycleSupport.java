@@ -160,7 +160,11 @@ public class DownloadServiceLifecycleSupport {
 
 		// Android 6.0 removes requirement for android.Manifest.permission.READ_PHONE_STATE;
 		TelephonyManager telephonyManager = (TelephonyManager) downloadService.getSystemService(Context.TELEPHONY_SERVICE);
-		telephonyManager.listen(phoneStateListener, PhoneStateListener.LISTEN_CALL_STATE);
+		try {
+			telephonyManager.listen(phoneStateListener, PhoneStateListener.LISTEN_CALL_STATE);
+		} catch (SecurityException e) {
+			// Android 12+ requires READ_PHONE_STATE for this; audio focus loss still pauses playback on calls
+		}
 
 		// Register the handler for outside intents.
 		IntentFilter commandFilter = new IntentFilter();
@@ -171,7 +175,7 @@ public class DownloadServiceLifecycleSupport {
 		commandFilter.addAction(DownloadService.CMD_PREVIOUS);
 		commandFilter.addAction(DownloadService.CMD_NEXT);
 		commandFilter.addAction(DownloadService.CANCEL_DOWNLOADS);
-		downloadService.registerReceiver(intentReceiver, commandFilter);
+		androidx.core.content.ContextCompat.registerReceiver(downloadService, intentReceiver, commandFilter, androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED);
 
 		new CacheCleaner(downloadService, downloadService).clean();
 	}

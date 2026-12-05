@@ -1,17 +1,17 @@
 package github.daneren2005.dsub.fragments;
 
 import android.annotation.TargetApi;
-import android.support.v7.app.AlertDialog;
+import androidx.appcompat.app.AlertDialog;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
-import android.support.v4.widget.SwipeRefreshLayout;
-import android.support.v7.widget.GridLayoutManager;
-import android.support.v7.widget.LinearLayoutManager;
-import android.support.v7.widget.RecyclerView;
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
+import androidx.recyclerview.widget.GridLayoutManager;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 import android.text.Html;
 import android.text.SpannableString;
 import android.text.Spanned;
@@ -281,23 +281,23 @@ public class SelectDirectoryFragment extends SubsonicFragment implements Section
 
 	@Override
 	public boolean onOptionsItemSelected(MenuItem item) {
-		switch (item.getItemId()) {
-			case R.id.menu_remove_playlist:
+		int __sw10061 = item.getItemId();
+		if (__sw10061 == R.id.menu_remove_playlist) {
 				removeFromPlaylist(playlistId, playlistName, getSelectedIndexes());
 				return true;
-			case R.id.menu_download_all:
+		} else if (__sw10061 == R.id.menu_download_all) {
 				downloadAllPodcastEpisodes();
 				return true;
-			case R.id.menu_show_all:
+		} else if (__sw10061 == R.id.menu_show_all) {
 				setShowAll();
 				return true;
-			case R.id.menu_top_tracks:
+		} else if (__sw10061 == R.id.menu_top_tracks) {
 				showTopTracks();
 				return true;
-			case R.id.menu_similar_artists:
+		} else if (__sw10061 == R.id.menu_similar_artists) {
 				showSimilarArtists(id);
 				return true;
-			case R.id.menu_radio:
+		} else if (__sw10061 == R.id.menu_radio) {
 				startArtistRadio(id);
 				return true;
 		}
@@ -321,10 +321,9 @@ public class SelectDirectoryFragment extends SubsonicFragment implements Section
 			return true;
 		}
 
-		switch (menuItem.getItemId()) {
-			case R.id.song_menu_remove_playlist:
+		int __sw11376 = menuItem.getItemId();
+		if (__sw11376 == R.id.song_menu_remove_playlist) {
 				removeFromPlaylist(playlistId, playlistName, Arrays.<Integer>asList(entries.indexOf(entry)));
-				break;
 		}
 
 		return true;

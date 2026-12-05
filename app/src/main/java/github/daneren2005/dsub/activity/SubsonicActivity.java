@@ -32,17 +32,17 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
 import android.os.Handler;
-import android.support.design.widget.NavigationView;
-import android.support.v4.app.ActivityCompat;
-import android.support.v4.content.ContextCompat;
-import android.support.v7.app.ActionBarDrawerToggle;
-import android.support.v4.app.FragmentManager;
-import android.support.v4.app.FragmentTransaction;
-import android.support.v4.widget.DrawerLayout;
-import android.support.v7.app.AlertDialog;
-import android.support.v7.app.AppCompatActivity;
-import android.support.v7.app.AppCompatDelegate;
-import android.support.v7.widget.Toolbar;
+import com.google.android.material.navigation.NavigationView;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
+import androidx.appcompat.app.ActionBarDrawerToggle;
+import androidx.fragment.app.FragmentManager;
+import androidx.fragment.app.FragmentTransaction;
+import androidx.drawerlayout.widget.DrawerLayout;
+import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.app.AppCompatDelegate;
+import androidx.appcompat.widget.Toolbar;
 import android.util.Log;
 import android.view.KeyEvent;
 import android.view.LayoutInflater;
@@ -98,6 +98,7 @@ public class SubsonicActivity extends AppCompatActivity implements OnItemSelecte
 	private static final int MENU_ITEM_SERVER_BASE = 100;
 	public static final int PERMISSIONS_REQUEST_WRITE_EXTERNAL_STORAGE = 1;
 	public static final int PERMISSIONS_REQUEST_LOCATION = 2;
+	public static final int PERMISSIONS_REQUEST_NOTIFICATIONS = 3;
 
 	private final List<Runnable> afterServiceAvailable = new ArrayList<>();
 	private boolean drawerIdle = true;
@@ -182,8 +183,11 @@ public class SubsonicActivity extends AppCompatActivity implements OnItemSelecte
 			Util.getPreferences(this).registerOnSharedPreferenceChangeListener(preferencesListener);
 		}
 
-		if (ContextCompat.checkSelfPermission(this, permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
+		if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.P && ContextCompat.checkSelfPermission(this, permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
 			ActivityCompat.requestPermissions(this, new String[]{ permission.WRITE_EXTERNAL_STORAGE }, PERMISSIONS_REQUEST_WRITE_EXTERNAL_STORAGE);
+		} else if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(this, "android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED) {
+			// Android 13+: the playback notification (and lock screen controls) need this
+			ActivityCompat.requestPermissions(this, new String[]{ "android.permission.POST_NOTIFICATIONS" }, PERMISSIONS_REQUEST_NOTIFICATIONS);
 		}
 
 		SharedPreferences prefs = Util.getPreferences(this);
@@ -209,6 +213,7 @@ public class SubsonicActivity extends AppCompatActivity implements OnItemSelecte
 					Util.toast(this, R.string.permission_external_storage_failed);
 					finish();
 				}
+				break;
 			}
 			case PERMISSIONS_REQUEST_LOCATION: {
 				// If request is cancelled, the result arrays are empty.
@@ -245,7 +250,7 @@ public class SubsonicActivity extends AppCompatActivity implements OnItemSelecte
 
 	protected void createCustomActionBarView() {
 		actionBarSpinner = (Spinner) getLayoutInflater().inflate(R.layout.actionbar_spinner, null);
-		if((this instanceof SubsonicFragmentActivity || this instanceof SettingsActivity) && (Util.getPreferences(this).getBoolean(Constants.PREFERENCES_KEY_COLOR_ACTION_BAR, true) || ThemeUtil.getThemeRes(this) != R.style.Theme_DSub_Light_No_Color)) {
+		if((this instanceof SubsonicFragmentActivity || this instanceof SettingsActivity) && (Util.getPreferences(this).getBoolean(Constants.PREFERENCES_KEY_COLOR_ACTION_BAR, true) || ThemeUtil.getThemeRes(this) != R.style.Theme_VileSub_Light_No_Color)) {
 			actionBarSpinner.setBackgroundDrawable(DrawableTint.getTintedDrawableFromColor(this, R.drawable.abc_spinner_mtrl_am_alpha, android.R.color.white));
 		}
 		spinnerAdapter = new ArrayAdapter(this, android.R.layout.simple_spinner_item);
@@ -314,6 +319,17 @@ public class SubsonicActivity extends AppCompatActivity implements OnItemSelecte
 		}
 		rootView = (ViewGroup) findViewById(R.id.content_frame);
 
+		// VileSub: Android 15+ forces edge-to-edge for apps targeting it, which would draw the
+		// toolbar under the status bar and the now-playing bar under the gesture handle.
+		// Pad the whole activity by the system bar and cutout insets to keep the original layout.
+		final View contentRoot = findViewById(android.R.id.content);
+		androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(contentRoot, (v, insets) -> {
+			androidx.core.graphics.Insets bars = insets.getInsets(
+					androidx.core.view.WindowInsetsCompat.Type.systemBars() | androidx.core.view.WindowInsetsCompat.Type.displayCutout() | androidx.core.view.WindowInsetsCompat.Type.ime());
+			v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+			return androidx.core.view.WindowInsetsCompat.CONSUMED;
+		});
+
 		if(viewId != 0) {
 			LayoutInflater layoutInflater = getLayoutInflater();
 			layoutInflater.inflate(viewId, rootView);
@@ -330,32 +346,32 @@ public class SubsonicActivity extends AppCompatActivity implements OnItemSelecte
 						lastSelectedPosition = menuItem.getItemId();
 					}
 
-					switch (menuItem.getItemId()) {
-						case R.id.drawer_home:
+					int __sw12442 = menuItem.getItemId();
+					if (__sw12442 == R.id.drawer_home) {
 							drawerItemSelected("Home");
 							return true;
-						case R.id.drawer_library:
+					} else if (__sw12442 == R.id.drawer_library) {
 							drawerItemSelected("Artist");
 							return true;
-						case R.id.drawer_playlists:
+					} else if (__sw12442 == R.id.drawer_playlists) {
 							drawerItemSelected("Playlist");
 							return true;
-						case R.id.drawer_podcasts:
+					} else if (__sw12442 == R.id.drawer_podcasts) {
 							drawerItemSelected("Podcast");
 							return true;
-						case R.id.drawer_bookmarks:
+					} else if (__sw12442 == R.id.drawer_bookmarks) {
 							drawerItemSelected("Bookmark");
 							return true;
-						case R.id.drawer_internet_radio_stations:
+					} else if (__sw12442 == R.id.drawer_internet_radio_stations) {
 							drawerItemSelected("Internet Radio");
 							return true;
-						case R.id.drawer_shares:
+					} else if (__sw12442 == R.id.drawer_shares) {
 							drawerItemSelected("Share");
 							return true;
-						case R.id.drawer_chat:
+					} else if (__sw12442 == R.id.drawer_chat) {
 							drawerItemSelected("Chat");
 							return true;
-						case R.id.drawer_admin:
+					} else if (__sw12442 == R.id.drawer_admin) {
 							if (UserUtil.isCurrentAdmin()) {
 								UserUtil.confirmCredentials(SubsonicActivity.this, new Runnable() {
 									@Override
@@ -371,13 +387,13 @@ public class SubsonicActivity extends AppCompatActivity implements OnItemSelecte
 								lastSelectedPosition = menuItem.getItemId();
 							}
 							return true;
-						case R.id.drawer_downloading:
+					} else if (__sw12442 == R.id.drawer_downloading) {
 							drawerItemSelected("Download");
 							return true;
-						case R.id.drawer_offline:
+					} else if (__sw12442 == R.id.drawer_offline) {
 							toggleOffline();
 							return true;
-						case R.id.drawer_settings:
+					} else if (__sw12442 == R.id.drawer_settings) {
 							startActivity(new Intent(SubsonicActivity.this, SettingsActivity.class));
 							drawer.closeDrawers();
 							return true;

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  VileSub network policy.
+  - HTTPS trusts only the Android system CA store. Self-signed servers are handled
+    in code by explicit per-host certificate pinning (CertificatePins), never by
+    trusting user-installed CAs.
+  - Cleartext HTTP is still allowed so a LAN-only Navidrome at http://192.168.x.x
+    keeps working. Use HTTPS (or a VPN) for anything reachable from the internet.
+-->
+<network-security-config>
+	<base-config cleartextTrafficPermitted="true">
+		<trust-anchors>
+			<certificates src="system" />
+		</trust-anchors>
+	</base-config>
+</network-security-config>

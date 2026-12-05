@@ -156,10 +156,9 @@ public class SelectArtistFragment extends SelectRecyclerFragment<Serializable> i
 			return true;
 		}
 
-		switch (item.getItemId()) {
-			case R.id.menu_first_level_artist:
+		int __sw5011 = item.getItemId();
+		if (__sw5011 == R.id.menu_first_level_artist) {
 				toggleFirstLevelArtist();
-				break;
 		}
 
 		return false;

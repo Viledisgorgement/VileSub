@@ -96,10 +96,9 @@ public class SelectInternetRadioStationFragment extends SelectRecyclerFragment<I
 
 	@Override
 	public boolean onContextItemSelected(MenuItem menuItem, UpdateView<InternetRadioStation> updateView, InternetRadioStation item) {
-		switch (menuItem.getItemId()) {
-			case R.id.internet_radio_info:
+		int __sw3324 = menuItem.getItemId();
+		if (__sw3324 == R.id.internet_radio_info) {
 				displayInternetRadioStationInfo(item);
-				break;
 		}
 
 		return false;

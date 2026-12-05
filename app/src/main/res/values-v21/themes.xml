@@ -1,32 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-	<style name="Theme.DSub.Light" parent="Theme.DSub.Light.Base">
+	<style name="Theme.VileSub.Light" parent="Theme.VileSub.Light.Base">
 		<item name="android:windowTranslucentStatus">true</item>
 	</style>
 
-	<style name="Theme.DSub.Dark" parent="Theme.DSub.Dark.Base">
+	<style name="Theme.VileSub.Dark" parent="Theme.VileSub.Dark.Base">
 		<item name="android:windowTranslucentStatus">true</item>
 	</style>
-	<style name="Theme.DSub.Black" parent="Theme.DSub.Black.Base">
+	<style name="Theme.VileSub.Black" parent="Theme.VileSub.Black.Base">
 		<item name="android:windowTranslucentStatus">true</item>
 	</style>
-	<style name="Theme.DSub.Holo" parent="Theme.DSub.Holo.Base">
+	<style name="Theme.VileSub.Holo" parent="Theme.VileSub.Holo.Base">
 		<item name="android:windowTranslucentStatus">true</item>
 	</style>
 
-	<style name="Theme.DSub.Light.No_Color" parent="Theme.DSub.Light.No_Color.Base">
+	<style name="Theme.VileSub.Light.No_Color" parent="Theme.VileSub.Light.No_Color.Base">
 		<item name="android:windowTranslucentStatus">false</item>
 		<item name="android:statusBarColor">@android:color/black</item>
 	</style>
-	<style name="Theme.DSub.Black.No_Color" parent="Theme.DSub.Black.No_Color.Base">
+	<style name="Theme.VileSub.Black.No_Color" parent="Theme.VileSub.Black.No_Color.Base">
 		<item name="android:windowTranslucentStatus">false</item>
 		<item name="android:statusBarColor">@android:color/black</item>
 	</style>
-	<style name="Theme.DSub.Dark.No_Color" parent="Theme.DSub.Dark.No_Color.Base">
+	<style name="Theme.VileSub.Dark.No_Color" parent="Theme.VileSub.Dark.No_Color.Base">
 		<item name="android:windowTranslucentStatus">false</item>
 		<item name="android:statusBarColor">@android:color/black</item>
 	</style>
-	<style name="Theme.DSub.Holo.No_Color" parent="Theme.DSub.Holo.No_Color.Base">
+	<style name="Theme.VileSub.Holo.No_Color" parent="Theme.VileSub.Holo.No_Color.Base">
 		<item name="android:windowTranslucentStatus">false</item>
 		<item name="android:statusBarColor">@android:color/black</item>
 	</style>

@@ -116,6 +116,9 @@ public abstract class BackgroundTask<T> implements ProgressListener {
     protected void error(Throwable error) {
         Log.w(TAG, "Got exception: " + error, error);
 		Activity activity = getActivity();
+		if(CertificatePins.handleError(activity, error, null)) {
+			return;
+		}
 		if(activity != null) {
         	new ErrorDialog(activity, getErrorMessage(error), true);
 		}

@@ -15,7 +15,7 @@
 
 package github.daneren2005.dsub.fragments;
 
-import android.support.v7.app.AlertDialog;
+import androidx.appcompat.app.AlertDialog;
 import android.content.DialogInterface;
 import android.os.Bundle;
 import android.view.Menu;
@@ -56,19 +56,15 @@ public class SelectShareFragment extends SelectRecyclerFragment<Share> {
 
 	@Override
 	public boolean onContextItemSelected(MenuItem menuItem, UpdateView<Share> updateView, Share share) {
-		switch (menuItem.getItemId()) {
-			case R.id.share_menu_share:
+		int __sw2306 = menuItem.getItemId();
+		if (__sw2306 == R.id.share_menu_share) {
 				shareExternal(share);
-				break;
-			case R.id.share_menu_info:
+		} else if (__sw2306 == R.id.share_menu_info) {
 				displayShareInfo(share);
-				break;
-			case R.id.share_menu_delete:
+		} else if (__sw2306 == R.id.share_menu_delete) {
 				deleteShare(share);
-				break;
-			case R.id.share_update_info:
+		} else if (__sw2306 == R.id.share_update_info) {
 				updateShareInfo(share);
-				break;
 		}
 
 		return true;

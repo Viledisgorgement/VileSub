@@ -81,21 +81,21 @@ public class MainFragment extends SelectRecyclerFragment<Integer> {
 			return true;
 		}
 
-		switch (item.getItemId()) {
-			case R.id.menu_log:
+		int __sw2733 = item.getItemId();
+		if (__sw2733 == R.id.menu_log) {
 				getLogs();
 				return true;
-			case R.id.menu_about:
+		} else if (__sw2733 == R.id.menu_about) {
 				showAboutDialog();
 				return true;
-			case R.id.menu_changelog:
+		} else if (__sw2733 == R.id.menu_changelog) {
 				ChangeLog changeLog = new ChangeLog(context, Util.getPreferences(context));
 				changeLog.getFullLogDialog().show();
 				return true;
-			case R.id.menu_faq:
+		} else if (__sw2733 == R.id.menu_faq) {
 				showFAQDialog();
 				return true;
-			case R.id.menu_rescan:
+		} else if (__sw2733 == R.id.menu_rescan) {
 				rescanServer();
 				return true;
 		}

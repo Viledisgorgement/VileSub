@@ -15,3 +15,9 @@ proguard_logs/
 local.properties
 *Thumbs.db
 app/google/release
+# VileSub
+**/build/
+.gradle/
+*.jks
+*.keystore
+signing.properties

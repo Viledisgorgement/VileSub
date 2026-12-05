@@ -32,8 +32,8 @@ import android.preference.ListPreference;
 import android.preference.Preference;
 import android.preference.PreferenceCategory;
 import android.preference.PreferenceScreen;
-import android.support.v4.app.ActivityCompat;
-import android.support.v4.content.ContextCompat;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
 import android.text.InputType;
 import android.util.Log;
 import android.view.View;
@@ -769,6 +769,14 @@ public class SettingsFragment extends PreferenceCompatFragment implements Shared
 			@Override
 			protected void error(Throwable error) {
 				Log.w(TAG, error.toString(), error);
+				if(github.daneren2005.dsub.util.CertificatePins.handleError(context, error, new Runnable() {
+					@Override
+					public void run() {
+						testConnection(instance);
+					}
+				})) {
+					return;
+				}
 				new ErrorDialog(context, getResources().getString(R.string.settings_connection_failure) +
 						" " + getErrorMessage(error), false);
 			}

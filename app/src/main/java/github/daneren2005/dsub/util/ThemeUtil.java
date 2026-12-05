@@ -35,7 +35,7 @@ public final class ThemeUtil {
 
 	public static String getTheme(Context context) {
 		SharedPreferences prefs = Util.getPreferences(context);
-		String theme = prefs.getString(Constants.PREFERENCES_KEY_THEME, null);
+		String theme = prefs.getString(Constants.PREFERENCES_KEY_THEME, THEME_DAY_NIGHT);
 
 		if(THEME_DAY_NIGHT.equals(theme)) {
 			int currentNightMode = context.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
@@ -62,34 +62,34 @@ public final class ThemeUtil {
 		if(context instanceof SubsonicFragmentActivity || context instanceof SettingsActivity) {
 			if(Util.getPreferences(context).getBoolean(Constants.PREFERENCES_KEY_COLOR_ACTION_BAR, true)) {
 				if (THEME_DARK.equals(theme)) {
-					return R.style.Theme_DSub_Dark_No_Actionbar;
+					return R.style.Theme_VileSub_Dark_No_Actionbar;
 				} else if (THEME_BLACK.equals(theme)) {
-					return R.style.Theme_DSub_Black_No_Actionbar;
+					return R.style.Theme_VileSub_Black_No_Actionbar;
 				} else if (THEME_HOLO.equals(theme)) {
-					return R.style.Theme_DSub_Holo_No_Actionbar;
+					return R.style.Theme_VileSub_Holo_No_Actionbar;
 				} else {
-					return R.style.Theme_DSub_Light_No_Actionbar;
+					return R.style.Theme_VileSub_Light_No_Actionbar;
 				}
 			} else {
 				if (THEME_DARK.equals(theme)) {
-					return R.style.Theme_DSub_Dark_No_Color;
+					return R.style.Theme_VileSub_Dark_No_Color;
 				} else if (THEME_BLACK.equals(theme)) {
-					return R.style.Theme_DSub_Black_No_Color;
+					return R.style.Theme_VileSub_Black_No_Color;
 				} else if (THEME_HOLO.equals(theme)) {
-					return R.style.Theme_DSub_Holo_No_Color;
+					return R.style.Theme_VileSub_Holo_No_Color;
 				} else {
-					return R.style.Theme_DSub_Light_No_Color;
+					return R.style.Theme_VileSub_Light_No_Color;
 				}
 			}
 		} else {
 			if (THEME_DARK.equals(theme)) {
-				return R.style.Theme_DSub_Dark;
+				return R.style.Theme_VileSub_Dark;
 			} else if (THEME_BLACK.equals(theme)) {
-				return R.style.Theme_DSub_Black;
+				return R.style.Theme_VileSub_Black;
 			} else if (THEME_HOLO.equals(theme)) {
-				return R.style.Theme_DSub_Holo;
+				return R.style.Theme_VileSub_Holo;
 			} else {
-				return R.style.Theme_DSub_Light;
+				return R.style.Theme_VileSub_Light;
 			}
 		}
 	}

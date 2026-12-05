@@ -22,8 +22,8 @@ import android.annotation.TargetApi;
 import android.app.Activity;
 import android.app.SearchManager;
 import android.app.SearchableInfo;
-import android.support.v4.view.MenuItemCompat;
-import android.support.v7.app.AlertDialog;
+import androidx.core.view.MenuItemCompat;
+import androidx.appcompat.app.AlertDialog;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
@@ -35,12 +35,12 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.StatFs;
-import android.support.v4.app.Fragment;
-import android.support.v4.widget.SwipeRefreshLayout;
-import android.support.v7.widget.GridLayoutManager;
-import android.support.v7.widget.LinearLayoutManager;
-import android.support.v7.widget.RecyclerView;
-import android.support.v7.widget.SearchView;
+import androidx.fragment.app.Fragment;
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
+import androidx.recyclerview.widget.GridLayoutManager;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+import androidx.appcompat.widget.SearchView;
 import android.util.Log;
 import android.view.GestureDetector;
 import android.view.Menu;
@@ -209,46 +209,46 @@ public class SubsonicFragment extends Fragment implements SwipeRefreshLayout.OnR
 
 	@Override
 	public boolean onOptionsItemSelected(MenuItem item) {
-		switch (item.getItemId()) {
-			case R.id.menu_global_shuffle:
+		int __sw7101 = item.getItemId();
+		if (__sw7101 == R.id.menu_global_shuffle) {
 				onShuffleRequested();
 				return true;
-			case R.id.menu_exit:
+		} else if (__sw7101 == R.id.menu_exit) {
 				exit();
 				return true;
-			case R.id.menu_refresh:
+		} else if (__sw7101 == R.id.menu_refresh) {
 				refresh();
 				return true;
-			case R.id.menu_play_now:
+		} else if (__sw7101 == R.id.menu_play_now) {
 				playNow(false, false);
 				return true;
-			case R.id.menu_play_last:
+		} else if (__sw7101 == R.id.menu_play_last) {
 				playNow(false, true);
 				return true;
-			case R.id.menu_play_next:
+		} else if (__sw7101 == R.id.menu_play_next) {
 				playNow(false, true, true);
 				return true;
-			case R.id.menu_shuffle:
+		} else if (__sw7101 == R.id.menu_shuffle) {
 				playNow(true, false);
 				return true;
-			case R.id.menu_download:
+		} else if (__sw7101 == R.id.menu_download) {
 				downloadBackground(false);
 				clearSelected();
 				return true;
-			case R.id.menu_cache:
+		} else if (__sw7101 == R.id.menu_cache) {
 				downloadBackground(true);
 				clearSelected();
 				return true;
-			case R.id.menu_delete:
+		} else if (__sw7101 == R.id.menu_delete) {
 				delete();
 				clearSelected();
 				return true;
-			case R.id.menu_add_playlist:
+		} else if (__sw7101 == R.id.menu_add_playlist) {
 				List<Entry> songs = getSelectedEntries();
 				addToPlaylist(songs);
 				clearSelected();
 				return true;
-			case R.id.menu_star:case R.id.menu_unstar:
+		} else if (__sw7101 == R.id.menu_star || __sw7101 == R.id.menu_unstar) {
 				toggleSelectedStarred();
 				return true;
 		}
@@ -372,125 +372,88 @@ public class SubsonicFragment extends Fragment implements SwipeRefreshLayout.OnR
 		List<Entry> songs = new ArrayList<Entry>(1);
 		songs.add(entry);
 
-		switch (menuItem.getItemId()) {
-			case R.id.artist_menu_play_now:
+		int __sw12363 = menuItem.getItemId();
+		if (__sw12363 == R.id.artist_menu_play_now) {
 				downloadRecursively(artist.getId(), false, false, true, false, false);
-				break;
-			case R.id.artist_menu_play_shuffled:
+		} else if (__sw12363 == R.id.artist_menu_play_shuffled) {
 				downloadRecursively(artist.getId(), false, false, true, true, false);
-				break;
-			case R.id.artist_menu_play_next:
+		} else if (__sw12363 == R.id.artist_menu_play_next) {
 				downloadRecursively(artist.getId(), false, true, false, false, false, true);
-				break;
-			case R.id.artist_menu_play_last:
+		} else if (__sw12363 == R.id.artist_menu_play_last) {
 				downloadRecursively(artist.getId(), false, true, false, false, false);
-				break;
-			case R.id.artist_menu_download:
+		} else if (__sw12363 == R.id.artist_menu_download) {
 				downloadRecursively(artist.getId(), false, true, false, false, true);
-				break;
-			case R.id.artist_menu_pin:
+		} else if (__sw12363 == R.id.artist_menu_pin) {
 				downloadRecursively(artist.getId(), true, true, false, false, true);
-				break;
-			case R.id.artist_menu_delete:
+		} else if (__sw12363 == R.id.artist_menu_delete) {
 				deleteRecursively(artist);
-				break;
-			case R.id.artist_menu_star:
+		} else if (__sw12363 == R.id.artist_menu_star) {
 				UpdateHelper.toggleStarred(context, artist);
-				break;
-			case R.id.album_menu_play_now:
+		} else if (__sw12363 == R.id.album_menu_play_now) {
 				artistOverride = true;
 				downloadRecursively(entry.getId(), false, false, true, false, false);
-				break;
-			case R.id.album_menu_play_shuffled:
+		} else if (__sw12363 == R.id.album_menu_play_shuffled) {
 				artistOverride = true;
 				downloadRecursively(entry.getId(), false, false, true, true, false);
-				break;
-			case R.id.album_menu_play_next:
+		} else if (__sw12363 == R.id.album_menu_play_next) {
 				artistOverride = true;
 				downloadRecursively(entry.getId(), false, true, false, false, false, true);
-				break;
-			case R.id.album_menu_play_last:
+		} else if (__sw12363 == R.id.album_menu_play_last) {
 				artistOverride = true;
 				downloadRecursively(entry.getId(), false, true, false, false, false);
-				break;
-			case R.id.album_menu_download:
+		} else if (__sw12363 == R.id.album_menu_download) {
 				artistOverride = true;
 				downloadRecursively(entry.getId(), false, true, false, false, true);
-				break;
-			case R.id.album_menu_pin:
+		} else if (__sw12363 == R.id.album_menu_pin) {
 				artistOverride = true;
 				downloadRecursively(entry.getId(), true, true, false, false, true);
-				break;
-			case R.id.album_menu_star:
+		} else if (__sw12363 == R.id.album_menu_star) {
 				UpdateHelper.toggleStarred(context, entry);
-				break;
-			case R.id.album_menu_delete:
+		} else if (__sw12363 == R.id.album_menu_delete) {
 				deleteRecursively(entry);
-				break;
-			case R.id.album_menu_info:
+		} else if (__sw12363 == R.id.album_menu_info) {
 				displaySongInfo(entry);
-				break;
-			case R.id.album_menu_show_artist:
+		} else if (__sw12363 == R.id.album_menu_show_artist) {
 				showAlbumArtist((Entry) selectedItem);
-				break;
-			case R.id.album_menu_share:
+		} else if (__sw12363 == R.id.album_menu_share) {
 				createShare(songs);
-				break;
-			case R.id.song_menu_play_now:
+		} else if (__sw12363 == R.id.song_menu_play_now) {
 				playNow(songs);
-				break;
-			case R.id.song_menu_play_next:
+		} else if (__sw12363 == R.id.song_menu_play_next) {
 				getDownloadService().download(songs, false, false, true, false);
-				break;
-			case R.id.song_menu_play_last:
+		} else if (__sw12363 == R.id.song_menu_play_last) {
 				getDownloadService().download(songs, false, false, false, false);
-				break;
-			case R.id.song_menu_download:
+		} else if (__sw12363 == R.id.song_menu_download) {
 				getDownloadService().downloadBackground(songs, false);
-				break;
-			case R.id.song_menu_pin:
+		} else if (__sw12363 == R.id.song_menu_pin) {
 				getDownloadService().downloadBackground(songs, true);
-				break;
-			case R.id.song_menu_delete:
+		} else if (__sw12363 == R.id.song_menu_delete) {
 				deleteSongs(songs);
-				break;
-			case R.id.song_menu_add_playlist:
+		} else if (__sw12363 == R.id.song_menu_add_playlist) {
 				addToPlaylist(songs);
-				break;
-			case R.id.song_menu_star:
+		} else if (__sw12363 == R.id.song_menu_star) {
 				UpdateHelper.toggleStarred(context, entry);
-				break;
-			case R.id.song_menu_play_external:
+		} else if (__sw12363 == R.id.song_menu_play_external) {
 				playExternalPlayer(entry);
-				break;
-			case R.id.song_menu_info:
+		} else if (__sw12363 == R.id.song_menu_info) {
 				displaySongInfo(entry);
-				break;
-			case R.id.song_menu_stream_external:
+		} else if (__sw12363 == R.id.song_menu_stream_external) {
 				streamExternalPlayer(entry);
-				break;
-			case R.id.song_menu_share:
+		} else if (__sw12363 == R.id.song_menu_share) {
 				createShare(songs);
-				break;
-			case R.id.song_menu_show_album:
+		} else if (__sw12363 == R.id.song_menu_show_album) {
 				showAlbum((Entry) selectedItem);
-				break;
-			case R.id.song_menu_show_artist:
+		} else if (__sw12363 == R.id.song_menu_show_artist) {
 				showArtist((Entry) selectedItem);
-				break;
-			case R.id.song_menu_server_download:
+		} else if (__sw12363 == R.id.song_menu_server_download) {
 				downloadPodcastEpisode((PodcastEpisode) entry);
-				break;
-			case R.id.song_menu_server_delete:
+		} else if (__sw12363 == R.id.song_menu_server_delete) {
 				deletePodcastEpisode((PodcastEpisode) entry);
-				break;
-			case R.id.bookmark_menu_delete:
+		} else if (__sw12363 == R.id.bookmark_menu_delete) {
 				deleteBookmark(entry, null);
-				break;
-			case R.id.menu_rate:
+		} else if (__sw12363 == R.id.menu_rate) {
 				UpdateHelper.setRating(context, entry);
-				break;
-			default:
+		} else {
 				return false;
 		}
 
